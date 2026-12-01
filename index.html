@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chairly – barber booking</title>
+<style>
+:root{--bg:#f4f3f0;--card:#fff;--ink:#111214;--mut:#6c7077;--line:#e6e4df;--acc:#111214;--accfg:#fff;--hi:#0ea5a0;--warn:#b45309;--bad:#dc2626;--sh:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0c0e;--card:#16181b;--ink:#f3f2ee;--mut:#8f949b;--line:#25282c;--acc:#f3f2ee;--accfg:#0b0c0e;--hi:#2dd4bf;--warn:#fbbf24;--bad:#f87171;--sh:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0c0e;--card:#16181b;--ink:#f3f2ee;--mut:#8f949b;--line:#25282c;--acc:#f3f2ee;--accfg:#0b0c0e;--hi:#2dd4bf;--warn:#fbbf24;--bad:#f87171;--sh:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 12px}
+.logo{font-weight:800;letter-spacing:-.03em;font-size:18px}.logo i{font-style:normal;color:var(--hi)}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px;box-shadow:var(--sh)}
+.seg button{flex:1;border:0;background:none;color:var(--mut);padding:9px 10px;border-radius:999px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--acc);color:var(--accfg)}
+.sub{margin:12px 0}.sub.seg{box-shadow:none}
+.badge{background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:1px 6px;margin-left:5px}
+h1{font-size:24px;letter-spacing:-.03em;margin:0}h2{font-size:12px;margin:22px 0 10px;text-transform:uppercase;letter-spacing:.09em;color:var(--mut);font-weight:700}
+p{margin:0}.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:var(--sh)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.chip:disabled{opacity:.3;text-decoration:line-through;cursor:not-allowed}
+.btn{border:0;background:var(--acc);color:var(--accfg);padding:13px 18px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;width:100%}
+.btn.sm{width:auto;padding:8px 14px;font-size:13px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.fol{width:auto;padding:9px 20px}.btn.fol.on{background:none;color:var(--ink);border:1px solid var(--line)}
+input[type=text],input[type=number],textarea{width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+textarea{resize:vertical;min-height:80px}
+.tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid var(--line)}
+.tag.p{color:var(--warn);border-color:var(--warn)}.tag.c{color:var(--hi);border-color:var(--hi)}
+.url{background:var(--bg);border-radius:12px;padding:10px 12px;font-family:ui-monospace,monospace;font-size:13px;word-break:break-all}
+.toast{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));max-width:536px;margin:0 auto;background:var(--acc);color:var(--accfg);padding:13px 16px;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.35);transform:translateY(-150%);transition:transform .35s cubic-bezier(.2,.9,.3,1);z-index:20;font-weight:600}
+.toast.show{transform:none}
+.sw{width:46px;height:28px;border-radius:99px;background:var(--line);border:0;position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw.on{background:var(--hi)}.sw.on::after{left:21px}
+.hide,.lb.hide{display:none !important}
+.note{font-size:12px;color:var(--mut);text-align:center;margin-top:18px}
+.ban{height:150px;border-radius:24px;background-size:cover;background-position:center;position:relative}
+.prof{display:flex;align-items:flex-end;justify-content:space-between;padding:0 8px;margin-top:-38px;position:relative}
+.av{width:84px;height:84px;border-radius:50%;border:4px solid var(--bg);background-size:cover;background-position:center;display:grid;place-items:center;font-weight:800;font-size:26px;color:#fff;flex:none}
+.stats{display:flex;gap:22px;margin:14px 4px 4px}.stats b{display:block;font-size:18px;letter-spacing:-.02em}.stats span{font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ph{aspect-ratio:1;border-radius:14px;background-size:cover;background-position:center;position:relative;cursor:pointer;display:flex;align-items:flex-end;overflow:hidden;border:0;padding:0}
+.ph span{width:100%;font-size:11px;font-weight:600;color:#fff;padding:14px 7px 6px;background:linear-gradient(transparent,rgba(0,0,0,.6));text-align:left}
+.ph .x{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;border:0;cursor:pointer;display:grid;place-items:center;padding:0;font-size:14px}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:30;display:grid;place-items:center;padding:20px}
+.lb .big{width:min(92vw,520px);aspect-ratio:1;border-radius:22px;background-size:cover;background-position:center;display:flex;align-items:flex-end}
+.lb .big span{color:#fff;font-weight:700;padding:30px 16px 14px;width:100%;background:linear-gradient(transparent,rgba(0,0,0,.65));border-radius:0 0 22px 22px}
+.sw8{display:flex;gap:8px}.sw8 button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}.sw8 button.on{border-color:var(--ink)}
+label.up{display:inline-block}label.up input{display:none}
+.pr{display:flex;align-items:center;gap:12px;padding:10px}.pr .th{width:64px;height:64px;border-radius:14px;background-size:cover;background-position:center;flex:none}.pr input{flex:1;min-width:0}.pr .del{border:1px solid var(--line);background:none;color:var(--bad);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;flex:none}
+.feed{height:min(74vh,640px);overflow-y:scroll;scroll-snap-type:y mandatory;border-radius:24px;margin-top:14px;scrollbar-width:none;background:#000}.feed::-webkit-scrollbar{display:none}
+.fi{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background-size:cover;background-position:center;overflow:hidden}
+.fi video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fi .cap{position:absolute;left:0;right:70px;bottom:0;padding:50px 16px 18px;color:#fff;font-weight:700;font-size:17px;background:linear-gradient(transparent,rgba(0,0,0,.7));pointer-events:none}
+.rail{position:absolute;right:10px;bottom:22px;display:flex;flex-direction:column;gap:14px;align-items:center}
+.rail button{background:rgba(0,0,0,.4);backdrop-filter:blur(6px);border:0;color:#fff;width:52px;height:56px;border-radius:26px;font-size:21px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.rail button.on{color:#ff4d6d}.rail small{font-size:11px;font-weight:700}
+.cs{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:25;display:flex;align-items:flex-end;justify-content:center}
+.cs .sh{background:var(--card);width:100%;max-width:560px;max-height:72vh;border-radius:24px 24px 0 0;padding:16px;display:flex;flex-direction:column;gap:12px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.cs .ls{overflow:auto;flex:1;display:flex;flex-direction:column;gap:12px}.cm b{font-size:13px}.cm p{font-size:14px}
+.pr video.th{object-fit:cover}
+@keyframes inR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes inL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes pop{40%{transform:scale(1.4)}100%{transform:scale(1)}}
+.pane.r{animation:inR .38s cubic-bezier(.2,.9,.3,1)}.pane.l{animation:inL .38s cubic-bezier(.2,.9,.3,1)}.pane.u,.fx{animation:up .32s cubic-bezier(.2,.9,.3,1)}
+.pane.r .chip,.pane.l .chip,.pane.u .card{animation:up .45s cubic-bezier(.2,.9,.3,1) both}
+.pane .chip:nth-child(2){animation-delay:.05s}.pane .chip:nth-child(3){animation-delay:.1s}.pane .chip:nth-child(4){animation-delay:.15s}
+.seg button,.chip,.btn{transition:transform .15s,background .25s,color .25s,border-color .25s}
+.seg button:active,.chip:active,.btn:active{transform:scale(.95)}
+.rail button.pop{animation:pop .35s}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div id="lb" class="lb hide"></div>
+<div id="cs" class="cs hide"></div>
+<div class="wrap">
+  <div class="top"><div class="logo">chairly<i>.</i></div><span class="mut">Prototype</span></div>
+  <div class="seg">
+    <button id="tabC" class="on">Customer website</button>
+    <button id="tabB">Barber app<span class="badge hide" id="bd">0</span></button>
+  </div>
+  <section id="cust"></section>
+  <section id="barb" class="hide"></section>
+  <p class="note">Book or follow on the customer website, then switch to the barber app to see it land.</p>
+</div>
+
+<script>
+const G=["linear-gradient(135deg,#0f766e,#134e4a 60%,#0b0c0e)","linear-gradient(135deg,#7c3aed,#db2777)","linear-gradient(135deg,#f59e0b,#b45309 55%,#451a03)","linear-gradient(135deg,#2563eb,#0ea5e9 60%,#082f49)"];
+const dk=d=>d.toISOString().slice(0,10);
+const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return d});
+const TIMES=["09:00","09:30","10:00","10:30","11:00","11:30","13:00","13:30","14:00","14:30","15:00","15:30"];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const bg=v=>v.startsWith("linear")?v:`url(${v})`;
+const S={
+  shop:"Marcus Cuts",slug:"marcus-cuts",bio:"Fades, tapers and beard work in the heart of Peckham. 10 years behind the chair. Walk-ins when I can, bookings always.",
+  banner:G[0],avatar:G[1],followers:248,following:false,
+  photos:[{s:G[1],c:"Skin fade",v:0,likes:132,liked:false,cm:[{u:"Dan R.",t:"Clean as always 🔥"},{u:"Sam T.",t:"Booked for Friday!"}]},{s:G[2],c:"Low taper",v:0,likes:87,liked:false,cm:[{u:"Leo",t:"Need this next week"}]},{s:G[3],c:"Beard sculpt",v:0,likes:64,liked:false,cm:[]},{s:G[0],c:"Textured crop",v:0,likes:41,liked:false,cm:[]},{s:G[2],c:"Line up",v:0,likes:23,liked:false,cm:[]},{s:G[1],c:"Kids cut",v:0,likes:18,liked:false,cm:[]}],
+  services:[{n:"Haircut",p:20,m:30,on:true},{n:"Beard trim",p:12,m:20,on:true},{n:"Cut + beard",p:30,m:45,on:true},{n:"Kids cut",p:14,m:20,on:false}],
+  open:{0:false,1:true,2:true,3:true,4:true,5:true,6:true},
+  bookings:[{id:1,name:"Dan R.",service:"Haircut",date:dk(days[1]),time:"10:00",status:"confirmed"},{id:2,name:"Sam T.",service:"Cut + beard",date:dk(days[1]),time:"13:30",status:"confirmed"}],
+  nid:3,svc:null,day:null,time:null,name:"",done:false,ctab:"feed",tab:"book",fs:0
+};
+const $=id=>document.getElementById(id);
+const fmt=d=>d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const taken=(date,t)=>S.bookings.some(b=>b.date===date&&b.time===t&&b.status!=="declined");
+const pending=()=>S.bookings.filter(b=>b.status==="pending");
+const initials=()=>S.shop.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),3200)}
+function readImg(files,cb){[...files].forEach(f=>{const r=new FileReader();r.onload=()=>cb(r.result,f.name.replace(/\.[^.]+$/,""));r.readAsDataURL(f)})}
+function header(){
+  const hasImg=!S.avatar.startsWith("linear");
+  return `<div class="ban" style="background-image:${bg(S.banner)}"></div>
+  <div class="prof"><div class="av" style="background-image:${bg(S.avatar)}">${hasImg?"":initials()}</div>
+  <button class="btn fol ${S.following?"on":""}" id="fol">${S.following?"Following ✓":"Follow"}</button></div>
+  <div style="margin:10px 6px 0"><h1>${esc(S.shop)}</h1><p class="mut">chairly.app/${esc(S.slug)}</p><p style="margin-top:8px">${esc(S.bio)}</p></div>
+  <div class="stats"><div><b>${S.followers}</b><span>Followers</span></div><div><b>${S.photos.length}</b><span>Posts</span></div><div><b>${S.services.filter(s=>s.on).length}</b><span>Services</span></div></div>`;
+}
+function openLb(i){const p=S.photos[i];$("lb").innerHTML=`<div class="big" style="background-image:${bg(p.s)}"><span>${esc(p.c)}</span></div>`;$("lb").classList.remove("hide")}
+$("lb").onclick=()=>$("lb").classList.add("hide");
+$("cs").onclick=e=>{if(e.target.id==="cs")$("cs").classList.add("hide")};
+function openCm(i){const p=S.photos[i],c=$("cs");
+  const draw=()=>{c.innerHTML=`<div class="sh"><div class="row"><b>${p.cm.length} comment${p.cm.length===1?"":"s"}</b><button class="btn sm ghost" id="cx">Close</button></div><div class="ls">${p.cm.map(m=>`<div class="cm"><b>${esc(m.u)}</b><p>${esc(m.t)}</p></div>`).join("")||'<p class="mut">Be the first to comment.</p>'}</div><div class="row"><input type="text" id="ci" placeholder="Add a comment…" maxlength="120"><button class="btn sm" id="cp">Post</button></div></div>`;
+    $("cx").onclick=()=>c.classList.add("hide");
+    const post=()=>{const v=$("ci").value.trim();if(!v)return;p.cm.push({u:S.name||"You",t:v});draw();const sm=document.querySelector(`[data-cm="${i}"] small`);if(sm)sm.textContent=p.cm.length;renderB();toast("🔔 Barber app: new comment on “"+p.c+"”")};
+    $("cp").onclick=post;$("ci").onkeydown=e=>{if(e.key==="Enter")post()}};
+  draw();c.classList.remove("hide")}
+
+function renderC(){
+  const el=$("cust");
+  const fo=$("feed");if(fo)S.fs=fo.scrollTop;const nm=$("nm");if(nm)S.name=nm.value;
+  let body="";
+  if(S.done){body=`<div class="card" style="margin-top:14px"><h1 style="font-size:20px">Request sent ✓</h1><p class="mut" style="margin-top:4px">${esc(S.done)}</p></div><button class="btn ghost" id="again">Book another</button>`}
+  else if(S.ctab==="feed"){body=S.photos.length?`<div class="feed" id="feed">${S.photos.map((p,i)=>`<div class="fi" style="${p.v?"":"background-image:"+bg(p.s)}">${p.v?`<video src="${p.s}" muted loop playsinline data-i="${i}"></video>`:""}<div class="cap">${esc(p.c)}</div><div class="rail">${p.v?`<button data-mu="${i}" aria-label="Sound">🔇</button>`:""}<button data-lk="${i}" class="${p.liked?"on":""}" aria-label="Like">${p.liked?"♥":"♡"}<small>${p.likes}</small></button><button data-cm="${i}" aria-label="Comments">💬<small>${p.cm.length}</small></button></div></div>`).join("")}</div>`:'<p class="mut" style="margin-top:14px">No posts yet.</p>'}
+  else{
+    const svcs=S.services.filter(s=>s.on),od=days.filter(d=>S.open[d.getDay()]);
+    if(S.svc&&!svcs.find(s=>s.n===S.svc))S.svc=null;
+    if(S.day&&!od.find(d=>dk(d)===S.day)){S.day=null;S.time=null}
+    body=`<h2>Service</h2><div class="chips">${svcs.map(s=>`<button class="chip ${S.svc===s.n?"on":""}" data-s="${esc(s.n)}">${esc(s.n)||"Untitled"} · £${s.p} · ${s.m}m</button>`).join("")||'<span class="mut">No services available.</span>'}</div>
+    <h2>Day</h2><div class="chips">${od.map(d=>`<button class="chip ${S.day===dk(d)?"on":""}" data-d="${dk(d)}">${fmt(d)}</button>`).join("")}</div>
+    ${S.day?`<h2>Time</h2><div class="chips">${TIMES.map(t=>`<button class="chip ${S.time===t?"on":""}" data-t="${t}" ${taken(S.day,t)?"disabled":""}>${t}</button>`).join("")}</div>`:""}
+    <h2>Your details</h2><input type="text" id="nm" placeholder="Your name" value="${esc(S.name)}"><div style="height:14px"></div><button class="btn" id="go">Request booking</button>`}
+  el.innerHTML=header()+`<div class="seg sub"><button data-c="feed" class="${S.ctab==="feed"?"on":""}">▶ Feed</button><button data-c="book" class="${S.ctab==="book"?"on":""}">Book</button></div><div class="pane ${S.anim||""}">`+body+"</div>";S.anim="";
+  $("fol").onclick=()=>{S.following=!S.following;S.followers+=S.following?1:-1;renderC();renderB();if(S.following)toast("🔔 Barber app: you have a new follower")};
+  el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const o=["feed","book"];S.anim=o.indexOf(b.dataset.c)>o.indexOf(S.ctab)?"r":"l";S.ctab=b.dataset.c;S.done=false;S.fs=0;renderC()});
+  const fd=$("feed");if(fd){fd.scrollTop=S.fs||0;
+    const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector("video");if(v){if(e.isIntersecting)v.play().catch(()=>{});else v.pause()}}),{root:fd,threshold:.6});fd.querySelectorAll(".fi").forEach(x=>io.observe(x));
+    fd.querySelectorAll("video").forEach(v=>v.onclick=()=>v.paused?v.play():v.pause());
+    fd.querySelectorAll("[data-mu]").forEach(b=>b.onclick=()=>{const v=fd.querySelector(`video[data-i="${b.dataset.mu}"]`);v.muted=!v.muted;b.textContent=v.muted?"🔇":"🔊"});
+    fd.querySelectorAll("[data-lk]").forEach(b=>b.onclick=()=>{const p=S.photos[b.dataset.lk];p.liked=!p.liked;p.likes+=p.liked?1:-1;b.className=p.liked?"on pop":"";b.innerHTML=`${p.liked?"♥":"♡"}<small>${p.likes}</small>`;renderB();if(p.liked)toast("🔔 Barber app: new like on “"+p.c+"”")});
+    fd.querySelectorAll("[data-cm]").forEach(b=>b.onclick=()=>openCm(+b.dataset.cm))}
+  el.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{S.svc=b.dataset.s;renderC()});
+  el.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{S.day=b.dataset.d;S.time=null;renderC()});
+  el.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{S.time=b.dataset.t;renderC()});
+  const ag=$("again");if(ag)ag.onclick=()=>{S.done=false;S.svc=S.day=S.time=null;renderC()};
+  const go=$("go");if(go)go.onclick=()=>{
+    const n=$("nm").value.trim();S.name=n;
+    if(!S.svc||!S.day||!S.time||!n){toast("Pick a service, day, time and add your name");return}
+    S.bookings.push({id:S.nid++,name:n,service:S.svc,date:S.day,time:S.time,status:"pending"});
+    S.done=`${S.shop} will confirm your ${S.svc.toLowerCase()} on ${fmt(new Date(S.day+"T12:00"))} at ${S.time}.`;
+    S.svc=S.day=S.time=null;S.name="";
+    S.anim="u";toast("🔔 Barber app: new booking request");renderC();renderB();
+  };
+}
+
+function renderB(){
+  const p=pending(),bd=$("bd");bd.textContent=p.length;bd.classList.toggle("hide",!p.length);
+  const el=$("barb");
+  const ae=document.activeElement&&document.activeElement.id;
+  const conf=S.bookings.filter(b=>b.status==="confirmed").sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const row=b=>`<div class="card"><div class="row"><div><b>${esc(b.name)}</b><div class="mut">${esc(b.service)} · ${fmt(new Date(b.date+"T12:00"))} · ${b.time}</div></div><span class="tag ${b.status==="pending"?"p":"c"}">${b.status}</span></div><div class="row" style="margin-top:12px;justify-content:flex-start">${b.status==="pending"?`<button class="btn sm" data-a="${b.id}">Accept</button><button class="btn sm ghost" data-x="${b.id}">Decline</button>`:`<button class="btn sm ghost" data-x="${b.id}">Cancel</button>`}</div></div>`;
+  const T=S.tab;let body="";
+  if(T==="book")body=`<h2>Needs your reply (${p.length})</h2>${p.map(row).join("")||'<p class="mut">All caught up.</p>'}<h2>Confirmed</h2>${conf.map(row).join("")||'<p class="mut">Nothing booked yet.</p>'}`;
+  if(T==="prof")body=`<div class="card"><div class="ban" style="height:110px;background-image:${bg(S.banner)}"></div>
+    <h2>Banner</h2><div class="row" style="justify-content:flex-start;flex-wrap:wrap"><div class="sw8">${G.map((g,i)=>`<button data-bn="${i}" class="${S.banner===g?"on":""}" style="background:${g}" aria-label="Banner colour ${i+1}"></button>`).join("")}</div><label class="up btn sm ghost">Upload banner<input type="file" accept="image/*" id="fb"></label></div>
+    <h2>Profile picture</h2><div class="row" style="justify-content:flex-start"><div class="av" style="width:64px;height:64px;font-size:20px;border-color:var(--card);background-image:${bg(S.avatar)}">${S.avatar.startsWith("linear")?initials():""}</div><label class="up btn sm ghost">Upload photo<input type="file" accept="image/*" id="fa"></label></div>
+    <h2>Shop name</h2><input type="text" id="pn" value="${esc(S.shop)}"><h2>Description</h2><textarea id="pd">${esc(S.bio)}</textarea></div>`;
+  if(T==="pics")body=`<label class="up btn" style="text-align:center;margin-top:4px">＋ Upload photos or videos<input type="file" accept="image/*,video/*" multiple id="fp"></label><h2>Your work (${S.photos.length}) · tap a name to edit</h2>${S.photos.map((x,i)=>`<div class="card pr">${x.v?`<video class="th" src="${x.s}" muted playsinline></video>`:`<div class="th" style="background-image:${bg(x.s)}"></div>`}<div style="flex:1;min-width:0"><input type="text" data-cap="${i}" value="${esc(x.c)}" placeholder="Name this post" maxlength="40"><div class="mut" style="font-size:12px;margin-top:4px">♥ ${x.likes} · 💬 ${x.cm.length}${x.v?" · video":""}</div></div><button class="del" data-del="${i}" aria-label="Delete photo">×</button></div>`).join("")}`;
+  if(T==="svc")body=`<h2>Services</h2>${S.services.map((s,i)=>`<div class="card"><div class="row"><input type="text" data-sn="${i}" value="${esc(s.n)}" placeholder="Service name" maxlength="30"><button class="sw ${s.on?"on":""}" data-sw="${i}" aria-label="Show or hide service"></button></div><div class="row" style="margin-top:10px;justify-content:flex-start;flex-wrap:wrap"><span class="mut">£</span><input type="number" min="0" value="${s.p}" data-pr="${i}" style="width:80px"><span class="mut">Minutes</span><input type="number" min="5" step="5" value="${s.m}" data-du="${i}" style="width:80px"><button class="btn sm ghost" data-sd="${i}" style="margin-left:auto;color:var(--bad)">Delete</button></div></div>`).join("")}<button class="btn" id="addsvc">＋ Add a service</button><h2>Days you work</h2><div class="card">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((n,i)=>`<div class="row" style="padding:6px 0"><span>${n}</span><button class="sw ${S.open[i]?"on":""}" data-dy="${i}" aria-label="toggle ${n}"></button></div>`).join("")}</div>`;
+  el.innerHTML=`<div class="row" style="margin:16px 2px 12px"><div><h1>Hi Marcus 👋</h1><p class="mut">Your page is live</p></div></div>
+  <div class="card"><div class="stats" style="margin:0 0 12px"><div><b>${S.followers}</b><span>Followers</span></div><div><b>${p.length}</b><span>Pending</span></div><div><b>${conf.length}</b><span>Confirmed</span></div></div><div class="url">chairly.app/${esc(S.slug)}</div></div>
+  <div class="seg sub">${[["book","Bookings"],["prof","Profile"],["pics","Photos"],["svc","Services"]].map(([k,l])=>`<button data-t="${k}" class="${T===k?"on":""}">${l}</button>`).join("")}</div><div class="pane ${S.banim||""}">${body}</div>`;S.banim="";
+  const q=(s,f)=>el.querySelectorAll(s).forEach(f);
+  q("[data-t]",b=>b.onclick=()=>{const o=["book","prof","pics","svc"];S.banim=o.indexOf(b.dataset.t)>o.indexOf(S.tab)?"r":"l";S.tab=b.dataset.t;renderB()});
+  q("[data-a]",b=>b.onclick=()=>{S.bookings.find(x=>x.id==b.dataset.a).status="confirmed";renderB();renderC();toast("Confirmed – customer notified")});
+  q("[data-x]",b=>b.onclick=()=>{S.bookings.find(x=>x.id==b.dataset.x).status="declined";renderB();renderC();toast("Slot freed up on your website")});
+  q("[data-sw]",b=>b.onclick=()=>{const s=S.services[b.dataset.sw];s.on=!s.on;renderB();renderC()});
+  q("[data-pr]",b=>b.onchange=()=>{S.services[b.dataset.pr].p=Math.max(0,+b.value||0);renderC()});
+  q("[data-du]",b=>b.onchange=()=>{S.services[b.dataset.du].m=Math.max(5,+b.value||30);renderC()});
+  q("[data-sn]",b=>b.oninput=()=>{S.services[b.dataset.sn].n=b.value;renderC()});
+  q("[data-sd]",b=>b.onclick=()=>{S.services.splice(b.dataset.sd,1);renderB();renderC();toast("Service removed")});
+  const as=$("addsvc");if(as)as.onclick=()=>{S.services.push({n:"New service",p:15,m:30,on:true});renderB();renderC();toast("Service added – name and price it below")};
+  q("[data-dy]",b=>b.onclick=()=>{S.open[b.dataset.dy]=!S.open[b.dataset.dy];renderB();renderC()});
+  q("[data-bn]",b=>b.onclick=()=>{S.banner=G[b.dataset.bn];renderB();renderC()});
+  q("[data-del]",b=>b.onclick=e=>{e.stopPropagation();S.photos.splice(b.dataset.del,1);renderB();renderC()});
+  q("[data-cap]",b=>b.oninput=()=>{S.photos[b.dataset.cap].c=b.value;renderC()});
+  const f=(id,cb)=>{const i=$(id);if(i)i.onchange=()=>readImg(i.files,cb)};
+  f("fb",d=>{S.banner=d;renderB();renderC();toast("Banner updated")});
+  f("fa",d=>{S.avatar=d;renderB();renderC();toast("Profile picture updated")});
+  const fp=$("fp");if(fp)fp.onchange=()=>{[...fp.files].forEach(file=>{const n=file.name.replace(/\.[^.]+$/,""),add=(s,v)=>{S.photos.unshift({s,c:n||"New post",v,likes:0,liked:false,cm:[]});renderB();renderC();toast(v?"Video added – give it a name below":"Photo added – give it a name below")};if(file.type.startsWith("video"))add(URL.createObjectURL(file),1);else{const r=new FileReader();r.onload=()=>add(r.result,0);r.readAsDataURL(file)}})};
+  const pn=$("pn");if(pn)pn.oninput=()=>{S.shop=pn.value||"Your shop";renderC()};
+  const pd=$("pd");if(pd)pd.oninput=()=>{S.bio=pd.value;renderC()};
+}
+function show(w){const sc=$(w==="c"?"cust":"barb");sc.classList.remove("fx");void sc.offsetWidth;sc.classList.add("fx");$("cust").classList.toggle("hide",w!=="c");$("barb").classList.toggle("hide",w!=="b");$("tabC").classList.toggle("on",w==="c");$("tabB").classList.toggle("on",w==="b")}
+$("tabC").onclick=()=>show("c");$("tabB").onclick=()=>show("b");
+renderC();renderB();
+</script>
+</body>
+</html>
